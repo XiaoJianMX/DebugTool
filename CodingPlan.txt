@@ -1,0 +1,524 @@
+# Qt6 全能调试助手 Coding Plan（全大驼峰函数规范版）
+
+## 一、代码规范总则
+
+### 1.1 命名规范
+| 类别 | 规则 | 示例 |
+|------|------|------|
+| 类名 | 大驼峰（PascalCase） | `TcpServerWorker`、`MainWindow` |
+| 头文件/源文件 | 类名全称小写，与类名一一对应 | 类 `TcpServerWorker` → `tcpserverworker.h` / `tcpserverworker.cpp` |
+| 信号 | `Sig` 前缀 + 大驼峰后缀 | `SigDataReceived`、`SigStateChanged` |
+| 槽函数 | `Slot` 前缀 + 大驼峰后缀 | `SlotOnSendClicked`、`SlotNewConnection` |
+| 普通成员函数 | 全大驼峰（PascalCase），Getter 统一加 `Get` 前缀 | `Open`、`SendData`、`GetState`、`BuildUi` |
+| 成员变量 | `m_` 前缀 + 小驼峰 | `m_server`、`m_clientList` |
+| 局部变量/参数 | 小驼峰 | `port`、`config`、`errorMsg` |
+| 常量/枚举值 | 全大写下划线分隔 | `MAX_BUFFER_SIZE`、`State::CONNECTED` |
+
+### 1.2 代码格式规范
+1. 左大括号**单独占一行**，右大括号单独占一行
+2. 缩进统一使用 4 个空格
+3. 指针符号 `*`、引用符号 `&` 紧跟类型名
+4. 类访问控制符 `public/protected/private/signals/slots` 顶格书写
+5. 头文件统一使用 `#pragma once` 防护
+6. 函数之间保留一行空行，逻辑块内按需空行分隔
+
+---
+
+## 二、项目概述
+
+### 2.1 项目目标
+基于 Qt6 框架开发跨平台全能调试助手，集成 TCP/UDP、串口、MQTT、Modbus 协议调试能力，纯代码手写 UI，风格参考 NetAssist，架构解耦、易扩展。
+
+### 2.2 技术栈
+- 框架：Qt 6.6+ Widgets
+- 语言：C++17
+- 依赖模块：QtNetwork、QtSerialPort、QtSerialBus、QtMqtt
+- 构建系统：CMake
+- 目标平台：Windows / Linux / macOS
+
+### 2.3 功能清单
+| 模块 | 子模式 | 核心能力 |
+|------|--------|----------|
+| TCP | Server / Client | 多客户端管理、ASCII/HEX 收发、循环发送、时间戳日志 |
+| UDP | 双向模式 | 端口绑定、目标地址收发、广播/组播支持 |
+| 串口 | - | 全参数配置、DTR/RTS 控制、热插拔检测 |
+| MQTT | Client | 订阅/发布、QoS、遗嘱消息、SSL 支持 |
+| Modbus | RTU / TCP | 线圈/寄存器读写、标准功能码支持 |
+| 通用能力 | - | 格式切换、日志保存、校验计算、快捷指令 |
+
+---
+
+## 三、整体架构设计
+
+### 3.1 分层架构
+```
+┌─────────────────────────────────────────────────────┐
+│                    UI 表现层                          │
+│  MainWindow / 配置面板 / 日志面板 / 发送面板          │
+├─────────────────────────────────────────────────────┤
+│                  业务逻辑层                           │
+│  CommunicationManager / LogHandler / DataFormatter   │
+│  ShortcutManager / AutoSender                        │
+├─────────────────────────────────────────────────────┤
+│                  协议抽象层                           │
+│       ICommunication 统一通信接口                     │
+├─────────────────────────────────────────────────────┤
+│                  协议实现层                           │
+│  TcpServerWorker  TcpClientWorker  UdpWorker         │
+│  SerialWorker       MqttWorker      ModbusWorker     │
+├─────────────────────────────────────────────────────┤
+│                  工具层                               │
+│  CrcHelper  HexHelper  TimeHelper  ConfigManager     │
+└─────────────────────────────────────────────────────┘
+```
+
+### 3.2 设计原则
+1. 接口统一：所有通信类继承 `ICommunication`，上层统一调用
+2. 信号槽驱动：全异步事件模型，不阻塞 UI 线程
+3. 职责单一：单类单职责，UI 与业务逻辑完全分离
+4. 开闭原则：新增协议仅需继承接口，不修改上层代码
+
+---
+
+## 四、核心接口与类设计
+
+### 4.1 统一通信接口 ICommunication
+- **头文件**：`icommunication.h`
+- **职责**：定义所有通信方式的统一行为规范
+
+```cpp
+#pragma once
+#include <QObject>
+#include <QByteArray>
+#include <QString>
+#include <QVariantMap>
+
+class ICommunication : public QObject
+{
+    Q_OBJECT
+public:
+    enum class State
+    {
+        Disconnected,
+        Connecting,
+        Connected,
+        Error
+    };
+
+    explicit ICommunication(QObject* parent = nullptr) : QObject(parent) {}
+    virtual ~ICommunication() = default;
+
+    virtual bool Open(const QVariantMap& config) = 0;
+    virtual void Close() = 0;
+    virtual bool SendData(const QByteArray& data) = 0;
+    virtual State GetState() const = 0;
+    virtual QString GetTypeName() const = 0;
+
+signals:
+    void SigDataReceived(const QByteArray& data, const QString& fromInfo);
+    void SigStateChanged(State state);
+    void SigErrorOccurred(const QString& errorMsg);
+    void SigBytesSent(qint64 bytes);
+};
+```
+
+### 4.2 通信管理器 CommunicationManager
+- **头文件**：`communicationmanager.h`
+- **职责**：统一管理当前激活的通信实例，提供收发入口，维护字节计数
+
+```cpp
+#pragma once
+#include "icommunication.h"
+#include <QObject>
+
+class CommunicationManager : public QObject
+{
+    Q_OBJECT
+public:
+    static CommunicationManager* Instance();
+
+    void SetActiveWorker(ICommunication* worker);
+    ICommunication* GetActiveWorker() const;
+
+    bool OpenCurrent(const QVariantMap& config);
+    void CloseCurrent();
+    bool Send(const QByteArray& data);
+
+    qint64 GetRxBytes() const;
+    qint64 GetTxBytes() const;
+    void ResetCounter();
+
+signals:
+    void SigDataReceived(const QByteArray& data, const QString& fromInfo);
+    void SigStateChanged(ICommunication::State state);
+    void SigErrorOccurred(const QString& errorMsg);
+    void SigCounterChanged(qint64 rx, qint64 tx);
+
+private slots:
+    void SlotOnDataReceived(const QByteArray& data, const QString& fromInfo);
+    void SlotOnBytesSent(qint64 bytes);
+
+private:
+    CommunicationManager() = default;
+    ICommunication* m_activeWorker = nullptr;
+    qint64 m_rxBytes = 0;
+    qint64 m_txBytes = 0;
+};
+```
+
+### 4.3 数据格式化器 DataFormatter
+- **头文件**：`dataformatter.h`
+- **职责**：ASCII/HEX 转换、日志格式化、转义字符解析、校验计算
+
+```cpp
+#pragma once
+#include <QString>
+#include <QByteArray>
+
+class DataFormatter
+{
+public:
+    static QString FormatReceiveLog(const QByteArray& data, const QString& fromInfo, bool hexMode);
+    static QString FormatSendLog(const QByteArray& data, const QString& targetInfo, bool hexMode);
+    static QByteArray HexToBytes(const QString& hexStr);
+    static QString BytesToHex(const QByteArray& data);
+    static QByteArray ParseEscapeChars(const QString& text);
+};
+```
+
+---
+
+## 五、UI 界面设计
+
+### 5.1 主窗口布局
+采用左侧配置区 + 右侧日志区 + 底部发送区的经典三栏布局，完全复刻 NetAssist 视觉结构：
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  标题栏: 网络调试助手                                            │
+├──────────────┬──────────────────────────────────────────────────┤
+│  网络设置     │  数据日志                          版本 V1.0.0   │
+│  协议类型     │  [时间] RECV ASCII/20 from 192.168.1.12 <<<     │
+│  [下拉框]     │  Welcome to NetAssist                           │
+│              │  [时间] SEND ASCII/12 to ALL CLIENTS >>>         │
+│  本地地址     │  hello, client                                  │
+│  本地端口     │                                                  │
+│              │  数据发送  客户端 [下拉框] [断开]                 │
+│  [打开/关闭]  │  ┌──────────────────────────┐  [发送]           │
+│              │  │ 输入框                    │                    │
+│  接收设置     │  └──────────────────────────┘                    │
+│  ○ ASCII     │                                                  │
+│  ○ HEX       │  状态栏: 就绪 | RX: 32 | TX: 32                  │
+│  ☑ 日志模式  │                                                  │
+│  ...         │                                                  │
+│  发送设置     │                                                  │
+│  ...         │                                                  │
+└──────────────┴──────────────────────────────────────────────────┘
+```
+
+### 5.2 左侧配置面板
+使用 `QGroupBox` 垂直堆叠，包含三组配置：
+1. **网络设置组**：协议下拉、动态参数区（`QStackedWidget` 切换不同协议配置页）、打开/关闭按钮
+2. **接收设置组**：ASCII/HEX 单选、日志模式复选、自动换行复选、保存文件、自动滚屏/清除按钮
+3. **发送设置组**：ASCII/HEX 单选、解析转义、循环发送、快捷指令/历史按钮
+
+### 5.3 右侧主区域
+1. 日志显示区：只读 `QTextEdit`，支持三色区分（接收绿色、发送蓝色、系统灰色）
+2. 发送控制区：客户端选择下拉、断开按钮、发送输入框、发送按钮
+3. 底部状态栏：状态提示、连接数、RX/TX 字节计数
+
+### 5.4 主窗口类定义
+- **类名**：`MainWindow`
+- **文件名**：`mainwindow.h` / `mainwindow.cpp`
+
+```cpp
+#pragma once
+#include <QMainWindow>
+#include "communicationmanager.h"
+
+class MainWindow : public QMainWindow
+{
+    Q_OBJECT
+public:
+    explicit MainWindow(QWidget* parent = nullptr);
+    ~MainWindow() override = default;
+
+private:
+    void BuildUi();
+    QWidget* BuildLeftPanel();
+    QWidget* BuildRightPanel();
+    void BuildStatusBar();
+    void ConnectSignals();
+    void AppendLog(const QString& text, const QColor& color);
+
+private slots:
+    void SlotProtocolChanged(int index);
+    void SlotOpenClicked();
+    void SlotCloseClicked();
+    void SlotSendClicked();
+    void SlotClearReceive();
+    void SlotAutoScrollToggled(bool checked);
+    void SlotReceiveModeToggled();
+    void SlotDataReceived(const QByteArray& data, const QString& fromInfo);
+    void SlotStateChanged(ICommunication::State state);
+    void SlotCounterChanged(qint64 rx, qint64 tx);
+
+private:
+    CommunicationManager* m_commMgr = nullptr;
+
+    // 左侧控件
+    QComboBox* m_protocolCombo = nullptr;
+    QStackedWidget* m_configStack = nullptr;
+    QPushButton* m_openBtn = nullptr;
+    QPushButton* m_closeBtn = nullptr;
+
+    QRadioButton* m_recvAsciiRadio = nullptr;
+    QRadioButton* m_recvHexRadio = nullptr;
+    QCheckBox* m_logModeCheck = nullptr;
+    QCheckBox* m_autoWrapCheck = nullptr;
+
+    // 右侧控件
+    QTextEdit* m_logEdit = nullptr;
+    QComboBox* m_clientCombo = nullptr;
+    QPlainTextEdit* m_sendEdit = nullptr;
+    QPushButton* m_sendBtn = nullptr;
+
+    // 状态栏
+    QLabel* m_statusLabel = nullptr;
+    QLabel* m_rxLabel = nullptr;
+    QLabel* m_txLabel = nullptr;
+};
+```
+
+---
+
+## 六、各协议模块类设计
+
+| 模块 | 类名（大驼峰） | 文件名（全小写） | 核心成员 |
+|------|----------------|------------------|----------|
+| TCP 服务端 | `TcpServerWorker` | `tcpserverworker.h/.cpp` | `QTcpServer* m_server`、`QList<QTcpSocket*> m_clients` |
+| TCP 客户端 | `TcpClientWorker` | `tcpclientworker.h/.cpp` | `QTcpSocket* m_socket` |
+| UDP | `UdpWorker` | `udpworker.h/.cpp` | `QUdpSocket* m_socket` |
+| 串口 | `SerialWorker` | `serialworker.h/.cpp` | `QSerialPort* m_serial` |
+| MQTT 客户端 | `MqttWorker` | `mqttworker.h/.cpp` | `QMqttClient* m_client` |
+| Modbus | `ModbusWorker` | `modbusworker.h/.cpp` | `QModbusClient* m_modbusClient` |
+
+### 示例：TcpServerWorker 类骨架
+```cpp
+#pragma once
+#include "icommunication.h"
+#include <QTcpServer>
+#include <QTcpSocket>
+
+class TcpServerWorker : public ICommunication
+{
+    Q_OBJECT
+public:
+    explicit TcpServerWorker(QObject* parent = nullptr);
+    ~TcpServerWorker() override;
+
+    bool Open(const QVariantMap& config) override;
+    void Close() override;
+    bool SendData(const QByteArray& data) override;
+    State GetState() const override;
+    QString GetTypeName() const override;
+
+    QStringList GetClientList() const;
+    bool SendToClient(const QString& clientId, const QByteArray& data);
+
+signals:
+    void SigClientConnected(const QString& clientId);
+    void SigClientDisconnected(const QString& clientId);
+
+private slots:
+    void SlotNewConnection();
+    void SlotClientDisconnected();
+    void SlotReadyRead();
+
+private:
+    QTcpServer* m_server = nullptr;
+    QList<QTcpSocket*> m_clients;
+    State m_state = State::Disconnected;
+};
+```
+
+---
+
+## 七、文件目录结构
+所有文件名严格遵循**类名全小写**规则：
+```
+debugassistant/
+├── CMakeLists.txt
+├── main.cpp
+├── mainwindow.h
+├── mainwindow.cpp
+│
+├── core/
+│   ├── icommunication.h
+│   ├── communicationmanager.h
+│   ├── communicationmanager.cpp
+│   ├── dataformatter.h
+│   ├── dataformatter.cpp
+│   ├── loghandler.h
+│   └── loghandler.cpp
+│
+├── protocols/
+│   ├── tcpserverworker.h
+│   ├── tcpserverworker.cpp
+│   ├── tcpclientworker.h
+│   ├── tcpclientworker.cpp
+│   ├── udpworker.h
+│   ├── udpworker.cpp
+│   ├── serialworker.h
+│   ├── serialworker.cpp
+│   ├── mqttworker.h
+│   ├── mqttworker.cpp
+│   └── modbusworker.h
+│   └── modbusworker.cpp
+│
+├── widgets/
+│   ├── configpanels/
+│   │   ├── tcpconfigpanel.h
+│   │   ├── tcpconfigpanel.cpp
+│   │   ├── udpconfigpanel.h
+│   │   ├── udpconfigpanel.cpp
+│   │   ├── serialconfigpanel.h
+│   │   ├── serialconfigpanel.cpp
+│   │   ├── mqttconfigpanel.h
+│   │   ├── mqttconfigpanel.cpp
+│   │   └── modbusconfigpanel.h
+│   │   └── modbusconfigpanel.cpp
+│   ├── logdisplay.h
+│   ├── logdisplay.cpp
+│   └── statusbar.h
+│   └── statusbar.cpp
+│
+└── utils/
+    ├── crchelper.h
+    ├── crchelper.cpp
+    ├── hexhelper.h
+    ├── hexhelper.cpp
+    ├── configmanager.h
+    ├── configmanager.cpp
+    └── shortcutmanager.h
+    └── shortcutmanager.cpp
+```
+
+---
+
+## 八、开发里程碑与编码计划
+
+### 阶段一：基础框架（Day 1-2）
+1. 创建工程、配置 CMake、引入 Qt 依赖模块
+2. 实现 `ICommunication` 接口与 `CommunicationManager` 管理器
+3. 手写 `MainWindow` 主布局骨架，完成左右分栏结构
+4. 实现日志显示控件基础能力（颜色区分、时间戳）
+5. 实现状态栏与字节计数显示
+
+### 阶段二：网络协议（Day 3-4）
+1. 实现 `TcpServerWorker`，支持多客户端管理与广播
+2. 实现 `TcpClientWorker`，支持连接断开与重连
+3. 实现 `UdpWorker`，支持绑定与目标地址收发
+4. 实现对应配置面板，集成到 StackedWidget
+5. 联调收发逻辑、ASCII/HEX 切换、日志格式化
+
+### 阶段三：串口与工具集（Day 5）
+1. 实现 `SerialWorker`，完整串口参数配置
+2. 实现串口配置面板与自动枚举串口
+3. 实现 `DataFormatter` 与 `CrcHelper` 工具类
+4. 完成转义字符解析、校验位自动附加功能
+5. 实现循环发送、快捷指令基础框架
+
+### 阶段四：工业协议（Day 6-7）
+1. 实现 `MqttWorker`，支持订阅发布与基础配置
+2. 实现 MQTT 配置面板与主题管理
+3. 实现 `ModbusWorker`，封装 TCP 与 RTU 两种模式
+4. 实现 Modbus 专用操作面板与寄存器读写
+5. 完成高低字节转换、浮点数据解析
+
+### 阶段五：优化与收尾（Day 8）
+1. 实现配置持久化与历史记录保存
+2. 实现日志保存到文件功能
+3. 样式表美化与细节体验优化
+4. 异常处理与错误提示完善
+5. 全功能联调与边界测试
+
+---
+
+## 九、核心代码风格示例
+
+### 函数实现示例
+```cpp
+bool TcpServerWorker::Open(const QVariantMap& config)
+{
+    quint16 port = config.value("port").toUInt();
+    QHostAddress address = QHostAddress::Any;
+
+    if (config.contains("address"))
+    {
+        address = QHostAddress(config.value("address").toString());
+    }
+
+    if (!m_server->listen(address, port))
+    {
+        m_state = State::Error;
+        emit SigErrorOccurred(m_server->errorString());
+        return false;
+    }
+
+    m_state = State::Connected;
+    emit SigStateChanged(m_state);
+    return true;
+}
+```
+
+### 槽函数示例
+```cpp
+void MainWindow::SlotSendClicked()
+{
+    QString text = m_sendEdit->toPlainText();
+    if (text.isEmpty())
+    {
+        return;
+    }
+
+    QByteArray data;
+    if (m_sendHexRadio->isChecked())
+    {
+        data = DataFormatter::HexToBytes(text);
+    }
+    else
+    {
+        data = text.toUtf8();
+    }
+
+    m_commMgr->Send(data);
+}
+```
+
+### UI 构建函数示例
+```cpp
+QWidget* MainWindow::BuildLeftPanel()
+{
+    auto* widget = new QWidget(this);
+    auto* layout = new QVBoxLayout(widget);
+    layout->setContentsMargins(4, 4, 4, 4);
+    layout->setSpacing(8);
+
+    layout->addWidget(BuildNetworkGroup());
+    layout->addWidget(BuildReceiveGroup());
+    layout->addWidget(BuildSendGroup());
+    layout->addStretch();
+
+    return widget;
+}
+```
+
+---
+
+## 十、关键技术说明
+1. **多线程策略**：基础网络/串口使用 Qt 原生异步信号槽，高吞吐场景可将 Worker 移入子线程
+2. **日志性能**：大数据量接收采用批量追加机制，避免频繁 UI 刷新导致卡顿
+3. **内存管理**：所有 QObject 派生类通过父子对象树自动管理，无手动内存泄漏风险
+4. **扩展性**：基于工厂模式 + 接口抽象，后续可快速扩展 WebSocket、HTTP、CAN 等协议
+
+需要我直接生成 `mainwindow.cpp` 的完整手写 UI 实现代码，或者某个协议 Worker 的完整实现吗？
