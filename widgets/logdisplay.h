@@ -1,6 +1,6 @@
 /**
  * @file logdisplay.h
- * @brief 三色日志显示控件
+ * @brief 三色日志显示控件（应用主题系统后版本）
  */
 
 #pragma once
@@ -8,6 +8,9 @@
 #include <QWidget>
 #include <QTextEdit>
 #include <QColor>
+
+class QCheckBox;
+class QPushButton;
 
 /**
  * @class LogDisplay
@@ -17,8 +20,7 @@
  * - 三种内容追加入口：系统（灰）/ 接收（绿）/ 发送（蓝）
  * - 自动滚屏 / 自动换行
  * - 顶部"清除"、"保存"、自动滚屏/换行复选框
- *
- * 通过信号把"清除/保存/自动滚屏/自动换行"等 UI 事件转发给 MainWindow 决定后续动作。
+ * - 主题切换时通过 ThemeManager::SigThemeChanged 重新应用日志区 QSS
  */
 class LogDisplay : public QWidget
 {
@@ -30,14 +32,10 @@ public:
      * @param parent 父对象
      */
     explicit LogDisplay(QWidget* parent = nullptr);
-
-    /** @brief 虚析构 */
     ~LogDisplay() override = default;
 
     /**
      * @brief 以指定颜色追加一段文本
-     * @param text  内容
-     * @param color 文本颜色
      */
     void AppendText(const QString& text, const QColor& color);
 
@@ -68,6 +66,11 @@ public:
      * @brief 设置自动换行开关
      */
     void SetAutoWrap(bool enabled);
+
+    /**
+     * @brief 重新应用当前主题（响应 ThemeManager::SigThemeChanged）
+     */
+    void ApplyTheme();
 
 signals:
     /** @brief 用户点击了"清除"按钮 */
