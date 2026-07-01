@@ -8,6 +8,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QGroupBox>
+#include <QSizePolicy>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
@@ -51,6 +52,17 @@ namespace UiFactory
         btn->setFocusPolicy(Qt::StrongFocus);
         ApplyButtonVariant(btn, variant);
         ApplySize(btn, size);
+        // 按 size 设置默认 min-height，确保按钮有合理高度。
+        // 重要：这一步必须在 QSS 加载之后 / 之前都生效，
+        // 因为我们这里不写 min-height QSS，Qt 属性的 setMinimumHeight
+        // 可以被调用方后续 setMinimumHeight(80) 真正覆盖。
+        // 若在 QSS 里写 min-height，会以样式表优先级压过这里。
+        switch (size)
+        {
+            case ThemeDefines::Size::Sm: btn->setMinimumHeight(ThemeDefines::ControlHeightSm()); break;
+            case ThemeDefines::Size::Md: btn->setMinimumHeight(ThemeDefines::ControlHeightMd()); break;
+            case ThemeDefines::Size::Lg: btn->setMinimumHeight(ThemeDefines::ControlHeightLg()); break;
+        }
         return btn;
     }
 
@@ -74,6 +86,10 @@ namespace UiFactory
     QComboBox* CreateComboBox(QWidget* parent, ThemeDefines::Size size)
     {
         auto* combo = new QComboBox(parent);
+        // 水平方向设 Expanding：父布局 stretch=1 时一定会拉满，
+        // 避免 Preferred 在某些组合下"按 sizeHint 撑死、不随窗体缩放"。
+        // 垂直保持 Fixed（高度由 min-height QSS / QSS 控件尺寸控制）。
+        combo->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         ApplySize(combo, size);
         return combo;
     }

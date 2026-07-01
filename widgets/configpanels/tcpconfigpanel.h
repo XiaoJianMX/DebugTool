@@ -11,8 +11,7 @@
 
 #pragma once
 
-#include <QWidget>
-#include <QVariantMap>
+#include "widgets/configpanels/iconfigpanel.h"
 
 class QLineEdit;
 class QSpinBox;
@@ -21,7 +20,7 @@ class QComboBox;
 class QStackedWidget;
 class QWidget;
 
-class TcpConfigPanel : public QWidget
+class TcpConfigPanel : public IConfigPanel
 {
     Q_OBJECT
 
@@ -48,21 +47,12 @@ public:
      */
     Role GetRole() const;
 
-    /**
-     * @brief 以 QVariantMap 返回当前所有参数
-     */
-    QVariantMap GetConfig() const;
+    // IConfigPanel
+    QVariantMap GetConfig() const override;
+    void        SetConfig(const QVariantMap& config) override;
+    QString     GetProtocolName() const override { return QStringLiteral("TCP"); }
 
-    /**
-     * @brief 加载已保存的配置（会按当前角色应用到对应页）
-     */
-    void SetConfig(const QVariantMap& config);
-
-signals:
-    /**
-     * @brief 任何参数变化
-     */
-    void SigConfigChanged();
+    void SetComponentEnable(bool enable) override;
 
 private:
     // 角色切换 UI（Server/Client 由外部驱动，SetRole 仅切 Stack）

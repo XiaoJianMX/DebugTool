@@ -38,7 +38,8 @@ TcpClientWorker::TcpClientWorker(QObject* parent)
 
 TcpClientWorker::~TcpClientWorker()
 {
-    Close();
+    // 析构时直接调用非虚实现，绕过虚分派（避免 clang-analyzer 警告）
+    CloseImpl();
 }
 
 /**
@@ -83,10 +84,19 @@ bool TcpClientWorker::Open(const QVariantMap& config)
  */
 void TcpClientWorker::Close()
 {
+    CloseImpl();
+}
+
+/**
+ * @brief 析构/Close 共用的非虚实现
+ */
+void TcpClientWorker::CloseImpl()
+{
     StopConnectTimeout();
     ClearReconnectTimer();
     ResetBackoff();
-    if (m_socket->state() != QAbstractSocket::UnconnectedState)
+    if (m_socket != nullptr
+        && m_socket->state() != QAbstractSocket::UnconnectedState)
     {
         m_socket->abort();
     }

@@ -1,0 +1,36 @@
+/* ============================================================
+ * statuspill.qss
+ * StatusPill 状态色块（ObjectName: "statusPill"）
+ * 内含 #pillLabel 文字标签，按 kind 属性（Neutral/Success/Warning/Danger/Info）切换颜色
+ * ============================================================ */
+
+#statusPill {
+    background: transparent;
+}
+#statusPill #pillLabel {
+    border-radius: {{RadiusSm}};
+    padding: 2px 10px;
+    font-size: {{FontSizeCaption}};
+    font-weight: 600;
+}
+
+#statusPill[kind="Neutral"] #pillLabel {
+    background: #E2E8F0;
+    color: #475569;
+}
+#statusPill[kind="Success"] #pillLabel {
+    background: #DCFCE7;
+    color: #15803D;
+}
+#statusPill[kind="Warning"] #pillLabel {
+    background: #FEF3C7;
+    color: #B45309;
+}
+#statusPill[kind="Danger"] #pillLabel {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+#statusPill[kind="Info"] #pillLabel {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}

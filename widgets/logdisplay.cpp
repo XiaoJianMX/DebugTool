@@ -7,7 +7,6 @@
 #include "widgets/components/uifactory.h"
 #include "widgets/theme/themedefines.h"
 #include "widgets/theme/thememanager.h"
-#include "widgets/theme/themestyles.h"
 
 #include <QCheckBox>
 #include <QHBoxLayout>
@@ -15,10 +14,13 @@
 #include <QPushButton>
 #include <QTextCursor>
 #include <QVBoxLayout>
+#include <QStyle>
 
 LogDisplay::LogDisplay(QWidget* parent)
     : QWidget(parent)
 {
+    setObjectName(QStringLiteral("logDisplay"));
+
     auto* rootLayout = new QVBoxLayout(this);
     rootLayout->setContentsMargins(0, 0, 0, 0);
     rootLayout->setSpacing(ThemeDefines::Space2());
@@ -53,14 +55,15 @@ LogDisplay::LogDisplay(QWidget* parent)
 
     // 日志区
     m_textEdit = new QTextEdit(this);
+    m_textEdit->setObjectName(QStringLiteral("logView"));
     m_textEdit->setReadOnly(true);
     m_textEdit->setLineWrapMode(QTextEdit::NoWrap);
+    m_textEdit->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    m_textEdit->setMinimumHeight(ThemeDefines::ControlHeightLg() + 4);
     QFont monoFont(ThemeDefines::FontFamilyMono());
     monoFont.setStyleHint(QFont::Monospace);
     m_textEdit->setFont(monoFont);
     rootLayout->addWidget(m_textEdit, 1);
-
-    ApplyTheme();
 
     // 信号转发
     connect(autoScrollCheck, &QCheckBox::toggled, this, [this](bool checked) {
@@ -111,6 +114,11 @@ void LogDisplay::ClearAll()
     m_textEdit->clear();
 }
 
+QString LogDisplay::GetLogText() const
+{
+    return m_textEdit != nullptr ? m_textEdit->toPlainText() : QString();
+}
+
 void LogDisplay::SetAutoScroll(bool enabled)
 {
     m_autoScroll = enabled;
@@ -127,6 +135,10 @@ void LogDisplay::SetAutoWrap(bool enabled)
  */
 void LogDisplay::ApplyTheme()
 {
-    if (m_textEdit == nullptr) return;
-    m_textEdit->setStyleSheet(ThemeStyles::BuildLogQss(ThemeManager::Instance()->GetMode()));
+    // 主题切换时 QSS 已经替换为新主题版本，触发子控件重新 polish 即可
+    if (m_textEdit != nullptr)
+    {
+        m_textEdit->style()->unpolish(m_textEdit);
+        m_textEdit->style()->polish(m_textEdit);
+    }
 }

@@ -19,8 +19,11 @@
 #include <QVBoxLayout>
 
 SerialConfigPanel::SerialConfigPanel(QWidget* parent)
-    : QWidget(parent)
+    : IConfigPanel(parent)
 {
+    setObjectName(QStringLiteral("serialConfigPanel"));
+    setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
+
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(ThemeDefines::Space2());
@@ -103,9 +106,9 @@ SerialConfigPanel::SerialConfigPanel(QWidget* parent)
     // ---- DTR / RTS ----
     auto* dtrRtsRow = new QHBoxLayout;
     m_dtrCheck = UiFactory::CreateCheckBox(QStringLiteral("启用 DTR"), this);
-    m_dtrCheck->setChecked(true);
+    m_dtrCheck->setChecked(false);
     m_rtsCheck = UiFactory::CreateCheckBox(QStringLiteral("启用 RTS"), this);
-    m_rtsCheck->setChecked(true);
+    m_rtsCheck->setChecked(false);
     dtrRtsRow->addWidget(m_dtrCheck);
     dtrRtsRow->addWidget(m_rtsCheck);
     dtrRtsRow->addStretch();
@@ -225,6 +228,13 @@ void SerialConfigPanel::SetAvailablePorts(const QStringList& ports)
             m_portCombo->setCurrentText(current);
         }
     }
+}
+
+void SerialConfigPanel::SetComponentEnable(bool enable)
+{
+    // 递归锁定/解锁本面板内所有子控件：
+    //   端口下拉/刷新按钮、波特率/数据位/校验位/停止位/流控、DTR/RTS。
+    SetChildrenEnabled(this, enable);
 }
 
 // （collectAvailablePortsStatic 已删除：直接调用 SerialWorker::GetAvailablePorts）

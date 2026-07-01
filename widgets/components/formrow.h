@@ -9,7 +9,6 @@
 #include <QString>
 
 class QLabel;
-class QHBoxLayout;
 class QVBoxLayout;
 
 /**
@@ -44,7 +43,6 @@ public:
 private:
     QLabel* m_label = nullptr;
     QLabel* m_hint = nullptr;
-    QHBoxLayout* m_mainLayout = nullptr;
     QVBoxLayout* m_fieldLayout = nullptr;
     QWidget* m_fieldContainer = nullptr;
 };

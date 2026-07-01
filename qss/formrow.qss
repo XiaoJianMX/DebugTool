@@ -1,0 +1,17 @@
+/* ============================================================
+ * formrow.qss
+ * FormRow 表单行（ObjectName: "formRow"）的样式
+ * 内含 #rowLabel 标签 和 #rowHint 提示
+ * ============================================================ */
+
+#formRow {
+    background: transparent;
+}
+#formRow #rowLabel {
+    min-width: 72px;
+    color: {{TextSecondary}};
+}
+#formRow #rowHint {
+    color: {{TextTertiary}};
+    font-size: {{FontSizeCaption}};
+}

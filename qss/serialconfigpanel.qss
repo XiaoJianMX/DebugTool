@@ -1,0 +1,12 @@
+/* ============================================================
+ * serialconfigpanel.qss
+ * SerialConfigPanel 配置面板（ObjectName: "serialConfigPanel"）
+ * ============================================================ */
+
+#serialConfigPanel {
+    background: transparent;
+}
+#serialConfigPanel QLabel[role="statusHint"] {
+    color: {{TextTertiary}};
+    font-size: {{FontSizeCaption}};
+}

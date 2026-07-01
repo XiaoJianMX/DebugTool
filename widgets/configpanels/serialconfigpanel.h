@@ -12,9 +12,7 @@
 
 #pragma once
 
-#include <QWidget>
-#include <QVariantMap>
-#include <QStringList>
+#include "widgets/configpanels/iconfigpanel.h"
 
 class QComboBox;
 class QSpinBox;
@@ -22,7 +20,7 @@ class QCheckBox;
 class QPushButton;
 class QLabel;
 
-class SerialConfigPanel : public QWidget
+class SerialConfigPanel : public IConfigPanel
 {
     Q_OBJECT
 
@@ -30,15 +28,10 @@ public:
     explicit SerialConfigPanel(QWidget* parent = nullptr);
     ~SerialConfigPanel() override = default;
 
-    /**
-     * @brief 取当前所有配置
-     */
-    QVariantMap GetConfig() const;
-
-    /**
-     * @brief 回填配置
-     */
-    void SetConfig(const QVariantMap& config);
+    // IConfigPanel
+    QVariantMap GetConfig() const override;
+    void        SetConfig(const QVariantMap& config) override;
+    QString     GetProtocolName() const override { return QStringLiteral("Serial"); }
 
     /**
      * @brief 主动刷新端口列表（对外暴露，供按钮或外部信号调用）
@@ -50,15 +43,14 @@ public:
      */
     void SetAvailablePorts(const QStringList& ports);
 
+    void SetComponentEnable(bool enable) override;
+
 signals:
     /**
      * @brief 用户请求刷新端口列表
      */
     void SigRefreshRequested();
-    /**
-     * @brief 任何参数变化
-     */
-    void SigConfigChanged();
+    // SigConfigChanged 由基类 IConfigPanel 提供
 
 private:
     QComboBox* m_portCombo = nullptr;

@@ -19,8 +19,12 @@
 #include <QVBoxLayout>
 
 TcpConfigPanel::TcpConfigPanel(QWidget* parent)
-    : QWidget(parent)
+    : IConfigPanel(parent)
 {
+    setObjectName(QStringLiteral("tcpConfigPanel"));
+    // 高度跟随父布局（栈/分组）扩展，宽度按内容
+    setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
+
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(ThemeDefines::Space2());
@@ -39,7 +43,6 @@ TcpConfigPanel::TcpConfigPanel(QWidget* parent)
     serverAddrRow->SetLabel(QStringLiteral("监听地址"));
     m_serverAddressEdit = UiFactory::CreateLineEdit(QStringLiteral("0.0.0.0 = 所有接口"), m_serverPage);
     serverAddrRow->SetField(m_serverAddressEdit);
-    serverAddrRow->SetHint(QStringLiteral("默认 0.0.0.0 表示本机所有网络接口"));
     serverLayout->addWidget(serverAddrRow);
 
     auto* serverPortRow = new FormRow(m_serverPage);
@@ -57,7 +60,6 @@ TcpConfigPanel::TcpConfigPanel(QWidget* parent)
     m_serverMaxConnSpin->setValue(0);
     m_serverMaxConnSpin->setSpecialValueText(QStringLiteral("不限"));
     serverMaxRow->SetField(m_serverMaxConnSpin);
-    serverMaxRow->SetHint(QStringLiteral("0 表示不限制"));
     serverLayout->addWidget(serverMaxRow);
     serverLayout->addStretch();
 
@@ -69,7 +71,7 @@ TcpConfigPanel::TcpConfigPanel(QWidget* parent)
 
     auto* clientAddrRow = new FormRow(m_clientPage);
     clientAddrRow->SetLabel(QStringLiteral("远端地址"));
-    m_clientAddressEdit = UiFactory::CreateLineEdit(QStringLiteral("服务端 IP 或域名"), m_clientPage);
+    m_clientAddressEdit = UiFactory::CreateLineEdit(QStringLiteral("127.0.0.1"), m_clientPage);
     clientAddrRow->SetField(m_clientAddressEdit);
     clientLayout->addWidget(clientAddrRow);
 
@@ -111,7 +113,7 @@ TcpConfigPanel::TcpConfigPanel(QWidget* parent)
             this, &TcpConfigPanel::SigConfigChanged);
     connect(m_clientPortSpin, qOverload<int>(&QSpinBox::valueChanged),
             this, &TcpConfigPanel::SigConfigChanged);
-    connect(m_clientAutoReconnectCheck, &QCheckBox::toggled,
+    connect(m_clientAutoReconnectCheck, &QCheckBox::checkStateChanged,
             this, &TcpConfigPanel::SigConfigChanged);
     connect(m_clientReconnectSpin, qOverload<int>(&QSpinBox::valueChanged),
             this, &TcpConfigPanel::SigConfigChanged);
@@ -202,4 +204,12 @@ void TcpConfigPanel::SetConfig(const QVariantMap& config)
             m_clientReconnectSpin->setValue(config.value(QStringLiteral("reconnectIntervalMs")).toInt());
         }
     }
+}
+
+
+void TcpConfigPanel::SetComponentEnable(bool enable)
+{
+    // 递归锁定/解锁本面板内所有子控件：Server 页 + Client 页。
+    // m_roleStack 内部子控件在两页中互斥可见，一起禁用/启用安全。
+    SetChildrenEnabled(this, enable);
 }

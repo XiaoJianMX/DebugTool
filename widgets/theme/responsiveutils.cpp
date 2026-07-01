@@ -18,12 +18,12 @@ namespace ResponsiveUtils
 
     QSize ComputeWindowSize(const QSize& screen)
     {
-        // 永远不超过屏幕的 90%，不低于默认值
-        const int maxW = static_cast<int>(screen.width()  * 0.9);
-        const int maxH = static_cast<int>(screen.height() * 0.9);
+        // 永远不超过屏幕的 80%，不低于最小可用尺寸
+        const int maxW = static_cast<int>(screen.width()  * 0.8);
+        const int maxH = static_cast<int>(screen.height() * 0.8);
         const int w = qMin(maxW, ThemeDefines::WindowDefaultWidth());
         const int h = qMin(maxH, ThemeDefines::WindowDefaultHeight());
-        return QSize(qMax(w, 800), qMax(h, 560));
+        return QSize(qMax(w, 800), qMax(h, 480));
     }
 
     int Scale(int value, double scaleFactor)

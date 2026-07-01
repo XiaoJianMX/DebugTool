@@ -1,0 +1,25 @@
+/* ============================================================
+ * modbusconfigpanel.qss
+ * ModbusConfigPanel 配置面板（ObjectName: "modbusConfigPanel"）
+ * ============================================================ */
+
+#modbusConfigPanel {
+    background: transparent;
+}
+
+#modbusConfigPanel QGroupBox {
+    border: 1px solid {{BorderSubtle}};
+    border-radius: {{RadiusMd}};
+    margin-top: 6px;
+    padding: 0 {{Space1}} {{Space1}} {{Space1}};
+    background: {{SurfaceMuted}};
+}
+
+#modbusConfigPanel QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 6px;
+    padding: 0 3px;
+    color: {{TextSecondary}};
+    background: transparent;
+}

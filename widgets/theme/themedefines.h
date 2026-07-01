@@ -18,9 +18,15 @@
 
 #include <QString>
 #include <QStringList>
+#include <QHash>
+#include <QVariantMap>
 
 namespace ThemeDefines
 {
+    /**
+     * @brief Token 键值集合（QVariantMap 的强类型别名）
+     */
+    using QStringMap = QHash<QString, QString>;
     // =========================================================================
     // 色彩系统（Brand & Semantic）
     // =========================================================================
@@ -199,4 +205,22 @@ namespace ThemeDefines
      * @brief 设置当前模式（仅 ThemeManager 调用，对外隐藏）
      */
     void SetModeInternal(Mode mode);
+
+    /**
+     * @brief 把当前主题所有 Token 输出为 QStringMap（供 QSS 模板 {{KEY}} 替换）
+     *
+     * 键集（不随主题变化）：
+     * - 颜色类：ColorPrimary/ColorPrimaryHover/.../Text/Bg/Border/Divider
+     * - 字体类：FontFamily/FontFamilyMono
+     * - 尺寸类：Space1..6/RadiusSm/Md/Lg/BorderWidth/FocusBorderWidth
+     * - 控件类：ControlHeightSm/Md/Lg
+     *
+     * QSS 中用 %1..%N 索引或 {{KEY}} 占位符引用。
+     */
+    QStringMap ExportTokens();
+
+    /**
+     * @brief 把 QStringMap 应用到 QSS 模板字符串：替换 {{KEY}} 占位符
+     */
+    QString ApplyTokens(const QString& qssTemplate, const QStringMap& tokens);
 }

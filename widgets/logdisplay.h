@@ -58,6 +58,13 @@ public:
     void ClearAll();
 
     /**
+     * @brief 取得日志区当前全部文本（纯文本，不含颜色等富文本格式）
+     *
+     * 给"保存到文件"使用，调用方应自行处理文件对话框、编码和错误提示。
+     */
+    QString GetLogText() const;
+
+    /**
      * @brief 设置自动滚屏开关
      */
     void SetAutoScroll(bool enabled);

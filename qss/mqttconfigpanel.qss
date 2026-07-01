@@ -1,0 +1,53 @@
+/* ============================================================
+ * mqttconfigpanel.qss
+ * MqttConfigPanel 配置面板（ObjectName: "mqttConfigPanel"）
+ * ============================================================ */
+
+#mqttConfigPanel {
+    background: transparent;
+}
+
+#mqttConfigPanel QGroupBox {
+    border: 1px solid {{BorderSubtle}};
+    border-radius: {{RadiusMd}};
+    margin-top: 6px;
+    padding: 0 {{Space2}} {{Space1}} {{Space2}};
+    background: {{SurfaceMuted}};
+}
+
+#mqttConfigPanel QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: {{Space3}};
+    padding: 0 {{Space2}};
+    color: {{TextSecondary}};
+    background: transparent;
+}
+
+#mqttConfigPanel QLineEdit[echoMode="2"] {
+    lineedit-password-character: 9679;
+    lineedit-password-mask-delay: 0;
+}
+
+#mqttConfigPanel QCheckBox {
+    spacing: {{Space2}};
+    color: {{TextPrimary}};
+}
+
+#mqttConfigPanel QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    border: 1px solid {{BorderDefault}};
+    border-radius: 3px;
+    background: {{SurfaceDefault}};
+}
+
+#mqttConfigPanel QCheckBox::indicator:hover {
+    border-color: {{BrandPrimary}};
+}
+
+#mqttConfigPanel QCheckBox::indicator:checked {
+    background: {{BrandPrimary}};
+    border-color: {{BrandPrimary}};
+    image: url(:/qss/icons/check_white.svg);
+}

@@ -1,0 +1,63 @@
+/* ============================================================
+ * udpconfigpanel.qss
+ * UdpConfigPanel 配置面板（ObjectName: "udpConfigPanel"）
+ * ============================================================ */
+
+#udpConfigPanel {
+    background: transparent;
+}
+
+#udpConfigPanel QGroupBox {
+    border: 1px solid {{BorderSubtle}};
+    border-radius: {{RadiusMd}};
+    margin-top: 6px;
+    padding: 0 {{Space2}} {{Space1}} {{Space2}};
+    background: {{SurfaceMuted}};
+}
+
+#udpConfigPanel QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: {{Space3}};
+    padding: 0 {{Space2}};
+    color: {{TextSecondary}};
+    background: transparent;
+}
+
+#udpConfigPanel QCheckBox {
+    spacing: {{Space2}};
+    color: {{TextPrimary}};
+}
+
+#udpConfigPanel QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    border: 1px solid {{BorderDefault}};
+    border-radius: 3px;
+    background: {{SurfaceDefault}};
+}
+
+#udpConfigPanel QCheckBox::indicator:hover {
+    border-color: {{BrandPrimary}};
+}
+
+#udpConfigPanel QCheckBox::indicator:checked {
+    background: {{BrandPrimary}};
+    border-color: {{BrandPrimary}};
+    image: url(:/qss/icons/check_white.svg);
+}
+
+#udpConfigPanel QCheckBox:disabled {
+    color: {{TextDisabled}};
+}
+
+#udpConfigPanel QLineEdit:disabled {
+    color: {{TextDisabled}};
+    background: {{SurfaceMuted}};
+}
+
+#udpConfigPanel QLabel[role="muted"] {
+    color: {{TextTertiary}};
+    font-size: {{FontSizeCaption}};
+    padding-top: {{Space1}};
+}

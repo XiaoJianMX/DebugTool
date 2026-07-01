@@ -71,6 +71,15 @@ public:
     QString BuildStyleSheet() const;
 
     /**
+     * @brief 加载并合并所有 .qss 文件（global + 各控件），按当前主题做 token 替换
+     *
+     * .qss 文件位于 qss/ 目录，可被 SetStyleSheetRoot 覆盖。
+     * 占位符 {{KEY}} 由 ThemeDefines::ApplyTokens 替换。
+     */
+    void SetStyleSheetRoot(const QString& rootDir);
+    QString GetStyleSheetRoot() const;
+
+    /**
      * @brief 持久化当前模式到 QSettings
      */
     void SaveMode() const;
@@ -92,4 +101,6 @@ private:
     ~ThemeManager() override;
 
     ThemeDefines::Mode m_mode = ThemeDefines::Mode::Light;
+    /** @brief qss 根目录 */
+    QString m_qssRoot;
 };

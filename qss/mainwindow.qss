@@ -1,0 +1,30 @@
+/* ============================================================
+ * mainwindow.qss
+ * MainWindow 主窗口（ObjectName: "mainWindow"）的样式
+ * 主要是分隔线、左侧栏、右侧栏的容器样式
+ * ============================================================ */
+
+#mainWindow {
+    background: {{BgApp}};
+}
+
+#mainWindow #leftPanel {
+    background: transparent;
+}
+
+#mainWindow #centralWidget {
+    background: {{BgApp}};
+}
+
+/* 右侧"标题"用大号粗体 */
+#mainWindow QLabel[role="pageTitle"] {
+    font-size: 18px;
+    font-weight: 700;
+    color: {{TextPrimary}};
+}
+
+/* 通用 inline label */
+#mainWindow QLabel[role="inline"] {
+    color: {{TextSecondary}};
+    padding-top: 2px;
+}

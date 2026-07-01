@@ -6,6 +6,10 @@ set(CMAKE_AUTOUIC OFF)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
+# 把 qss 目录复制到构建输出目录，方便运行时 ThemeManager 加载
+file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/qss
+     DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -36,6 +40,12 @@ set(PROJECT_SOURCES
     protocols/tcpserverworker.cpp
     protocols/tcpclientworker.h
     protocols/tcpclientworker.cpp
+    protocols/udpworker.h
+    protocols/udpworker.cpp
+    protocols/mqttworker.h
+    protocols/mqttworker.cpp
+    protocols/modbusworker.h
+    protocols/modbusworker.cpp
     protocols/serialworker.h
     protocols/serialworker.cpp
 
@@ -71,20 +81,37 @@ set(PROJECT_SOURCES
 
     widgets/configpanels/tcpconfigpanel.h
     widgets/configpanels/tcpconfigpanel.cpp
+    widgets/configpanels/udpconfigpanel.h
+    widgets/configpanels/udpconfigpanel.cpp
+    widgets/configpanels/mqttconfigpanel.h
+    widgets/configpanels/mqttconfigpanel.cpp
+    widgets/configpanels/modbusconfigpanel.h
+    widgets/configpanels/modbusconfigpanel.cpp
     widgets/configpanels/serialconfigpanel.h
     widgets/configpanels/serialconfigpanel.cpp
+    widgets/configpanels/iconfigpanel.h
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(DebugAssistant
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
+        icons.qrc
     )
+    # Windows 资源：把 app.rc 编译进 .exe 以设置 explorer / 任务栏图标
+    # 与版本信息。app.rc 内部引用 icons/debug_tool.png。
+    # 非 Windows 平台不需要（macOS 用 .icns，Linux 用 .desktop）。
+    if(WIN32 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/app.rc")
+        target_sources(DebugAssistant PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/app.rc")
+    endif()
 else()
     if(ANDROID)
         add_library(DebugAssistant SHARED ${PROJECT_SOURCES})
     else()
         add_executable(DebugAssistant ${PROJECT_SOURCES})
+    endif()
+    if(WIN32 AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/app.rc")
+        target_sources(DebugAssistant PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/app.rc")
     endif()
 endif()
 

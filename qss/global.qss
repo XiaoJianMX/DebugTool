@@ -1,0 +1,233 @@
+/* ============================================================
+ * global.qss
+ * 全局内置控件样式（不与具体自定义类耦合）
+ * 占位符 {{KEY}} 由 ThemeManager 在加载时替换为 ThemeDefines 中的实际值
+ * ============================================================ */
+
+* {
+    font-family: {{FontFamily}};
+}
+
+QMainWindow,
+QWidget {
+    background: {{BgApp}};
+    color: {{TextPrimary}};
+    font-size: {{FontSizeBody}};
+}
+
+QLabel {
+    color: {{TextPrimary}};
+    background: transparent;
+}
+QLabel[role="caption"] { color: {{TextSecondary}}; font-size: {{FontSizeCaption}}; }
+QLabel[role="muted"]   { color: {{TextTertiary}}; }
+
+/* ---------- 分组 / 卡片 ---------- */
+QGroupBox {
+    background: {{BgSurface}};
+    border: {{BorderWidth}} solid {{BorderDefault}};
+    border-radius: {{RadiusSm}};
+    margin-top: 6px;
+    padding: 0 {{Space1}} {{Space1}} {{Space1}};
+    font-weight: 600;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 6px; padding: 0 3px;
+    color: {{TextPrimary}};
+    background: {{BgSurface}};
+}
+
+/* ---------- 按钮 ---------- */
+QPushButton {
+    min-height: {{ControlHeightSm}};
+    padding: 0 8px;
+    border: {{BorderWidth}} solid {{BorderDefault}};
+    border-radius: {{RadiusSm}};
+    background: {{BgSurface}};
+    color: {{TextPrimary}};
+}
+QPushButton:hover  { background: {{BgHover}}; border-color: {{BorderStrong}}; }
+QPushButton:pressed{ background: {{ColorPrimary}}; color: {{TextOnPrimary}}; }
+QPushButton:disabled { color: {{TextTertiary}}; background: {{BgSurface}}; }
+
+QPushButton[variant="primary"] {
+    background: {{ColorPrimary}};
+    color: {{TextOnPrimary}};
+    border: none;
+}
+QPushButton[variant="primary"]:hover  { background: {{ColorPrimaryHover}}; }
+QPushButton[variant="primary"]:pressed{ background: {{ColorPrimaryPressed}}; }
+QPushButton[variant="primary"]:disabled{ background: {{ColorPrimaryDisabled}}; color: {{TextOnPrimary}}; }
+
+QPushButton[variant="danger"] {
+    background: {{ColorDanger}};
+    color: {{TextOnPrimary}};
+    border: none;
+}
+QPushButton[variant="danger"]:hover { background: #B91C1C; }
+
+QPushButton[variant="ghost"] {
+    background: transparent;
+    border: {{BorderWidth}} solid {{BorderDefault}};
+}
+QPushButton[variant="ghost"]:hover { background: {{BgHover}}; }
+
+QPushButton[size="sm"] { min-height: {{ControlHeightSm}}; padding: 0 8px; }
+QPushButton[size="md"] { min-height: {{ControlHeightMd}}; padding: 0 12px; }
+/* QPushButton[size="lg"] 不再写 min-height：由 UiFactory::CreateButton
+ * 按 size 显式 setMinimumHeight(ControlHeightLg) 控制默认高度，
+ * 调用方若需要更大高度，可以 setMinimumHeight(80) 真正覆盖。
+ * QSS min-height 会压过 Qt 属性的 setMinimumHeight,这里不能写。*/
+QPushButton[size="lg"] { padding: 0 18px; font-size: {{FontSizeH1}}; }
+
+/* ---------- 输入框 ---------- */
+QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit, QTextEdit {
+    background: {{BgSurface}};
+    color: {{TextPrimary}};
+    border: {{BorderWidth}} solid {{BorderDefault}};
+    border-radius: {{RadiusSm}};
+    padding: 1px 5px;
+    selection-background-color: {{ColorPrimary}};
+    selection-color: {{TextOnPrimary}};
+}
+QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus,
+QComboBox:focus, QPlainTextEdit:focus, QTextEdit:focus {
+    border: {{FocusBorderWidth}} solid {{ColorPrimary}};
+}
+QLineEdit[readOnly="true"] {
+    background: {{BgHover}};
+    color: {{TextSecondary}};
+}
+QLineEdit[size="sm"], QComboBox[size="sm"] { min-height: {{ControlHeightSm}}; }
+QLineEdit[size="md"], QComboBox[size="md"] { min-height: {{ControlHeightMd}}; }
+QLineEdit[size="lg"], QComboBox[size="lg"] { min-height: {{ControlHeightLg}}; }
+
+/* 下拉箭头增强 */
+QComboBox::drop-down {
+    border: none;
+    border-left: 1px solid {{BorderDefault}};
+    width: 26px;
+    background: {{BgHover}};
+}
+QComboBox::drop-down:hover { background: {{ColorPrimary}}; }
+QComboBox::down-arrow {
+    image: url({{PulldownIcon}});
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    margin: 0;
+}
+QComboBox::drop-down:hover::down-arrow { /* hover 时保持原图 */ }
+QComboBox QAbstractItemView {
+    background: {{BgSurface}};
+    color: {{TextPrimary}};
+    border: {{BorderWidth}} solid {{BorderDefault}};
+    border-radius: {{RadiusSm}};
+    selection-background-color: {{ColorPrimary}};
+    selection-color: {{TextOnPrimary}};
+    padding: 4px;
+    outline: none;
+}
+
+/* ---------- 单选 / 复选（强化选中态） ---------- */
+QRadioButton, QCheckBox {
+    color: {{TextPrimary}};
+    spacing: 6px;
+    background: transparent;
+    padding: 0;
+}
+QRadioButton::indicator, QCheckBox::indicator {
+    width: 16px; height: 16px;
+}
+QCheckBox::indicator  { border-radius: 3px; }
+QRadioButton::indicator{ border-radius: 8px; }
+QRadioButton::indicator, QCheckBox::indicator {
+    border: 1.5px solid {{BorderDefault}};
+    background: {{BgSurface}};
+}
+QRadioButton::indicator:hover, QCheckBox::indicator:hover { border-color: {{ColorPrimary}}; }
+QRadioButton::indicator:checked, QCheckBox::indicator:checked {
+    background: {{ColorPrimary}};
+    border-color: {{ColorPrimary}};
+}
+QCheckBox::indicator:checked {
+    image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3.5 8.5 L6.5 11.5 L12.5 4.5' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+}
+QRadioButton::indicator:checked {
+    image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='3.5' fill='white'/></svg>");
+}
+QRadioButton::indicator:disabled, QCheckBox::indicator:disabled {
+    background: {{BgHover}};
+    border-color: {{BorderDefault}};
+}
+
+/* ---------- 菜单栏 ---------- */
+QMenuBar {
+    background: {{BgSurface}};
+    color: {{TextPrimary}};
+    border-bottom: {{BorderWidth}} solid {{BorderDefault}};
+    padding: 0 4px;
+    min-height: 22px;
+}
+QMenuBar::item {
+    background: transparent;
+    padding: 2px 8px;
+    border-radius: {{RadiusSm}};
+    color: {{TextPrimary}};
+}
+QMenuBar::item:selected { background: {{BgHover}}; }
+QMenuBar::item:pressed  { background: {{ColorPrimary}}; color: {{TextOnPrimary}}; }
+QMenu {
+    background: {{BgSurface}};
+    color: {{TextPrimary}};
+    border: {{BorderWidth}} solid {{BorderDefault}};
+    padding: 4px;
+}
+QMenu::item { padding: 6px 22px; border-radius: {{RadiusSm}}; }
+QMenu::item:selected { background: {{ColorPrimary}}; color: {{TextOnPrimary}}; }
+QMenu::separator { height: 1px; background: {{BorderDefault}}; margin: 4px 8px; }
+
+/* ---------- 状态栏 ---------- */
+QStatusBar {
+    background: {{BgSurface}};
+    color: {{TextSecondary}};
+    border-top: {{BorderWidth}} solid {{BorderDefault}};
+    min-height: 22px;
+}
+QStatusBar::item { border: none; }
+QStatusBar QLabel { color: {{TextSecondary}}; padding: 0 8px; }
+QStatusBar QLabel[role="counter"] {
+    color: {{TextSecondary}};
+    font-family: {{FontFamilyMono}};
+    min-width: 90px;
+}
+
+/* ---------- 滚动条 ---------- */
+QScrollBar:vertical { background: transparent; width: 10px; margin: 0; }
+QScrollBar::handle:vertical {
+    background: {{BorderDefault}}; border-radius: 5px; min-height: 24px;
+}
+QScrollBar::handle:vertical:hover { background: {{ColorPrimary}}; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar:horizontal { background: transparent; height: 10px; margin: 0; }
+QScrollBar::handle:horizontal {
+    background: {{BorderDefault}}; border-radius: 5px; min-width: 24px;
+}
+QScrollBar::handle:horizontal:hover { background: {{ColorPrimary}}; }
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
+
+/* ---------- ToolTip ---------- */
+QToolTip {
+    color: {{TextPrimary}};
+    background: {{BgSurface}};
+    border: {{BorderWidth}} solid {{BorderDefault}};
+    border-radius: {{RadiusSm}};
+    padding: 4px 8px;
+}
+
+/* ---------- 分割线 ---------- */
+QFrame[role="divider"] {
+    background: {{BorderDefault}};
+    max-height: 1px; min-height: 1px; border: none;
+}

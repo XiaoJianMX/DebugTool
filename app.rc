@@ -1,0 +1,49 @@
+// =============================================================
+// app.rc
+// Windows 可执行文件资源：图标、版本信息等
+// =============================================================
+
+#include <windows.h>
+
+// 应用程序主图标。
+// 引用 icons/debug_tool.ico（多尺寸 16/32/48/256，PNG 内嵌）。
+//
+// windres 不会接受 .png，必须用 .ico。如果源 PNG 改了，重新跑
+// tools/make_icon.ps1 重新生成 ico 即可。
+//
+// 注意：本文件与 icons.qrc 是两套不同的资源系统：
+//   - icons.qrc 走 Qt 的 rcc 编译进二进制，运行时通过 :/icons/... 访问，
+//     用于 QIcon / setWindowIcon / QSS 等 Qt API。
+//   - app.rc 走 Windows 资源编译器（windres）编进 .exe 的资源段，
+//     用于 explorer 双击 .exe 看到的图标、任务栏窗口图标、文件关联等。
+// 两者互不影响，本文件只控制后者。
+IDI_ICON1   ICON    "icons/debug_tool.ico"
+
+// 版本信息（可选）。使用 Windows 标准的 VERSIONINFO 结构。
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION    1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEFLAGSMASK  0x3fL
+FILEFLAGS      0x0L
+FILEOS         VOS__WINDOWS32
+FILETYPE       VFT_APP
+FILESUBTYPE    VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName",      "DebugAssistant\0"
+            VALUE "FileDescription",  "调试助手\0"
+            VALUE "FileVersion",      "1.0.0.0\0"
+            VALUE "InternalName",     "DebugAssistant\0"
+            VALUE "OriginalFilename", "DebugAssistant.exe\0"
+            VALUE "ProductName",      "调试助手\0"
+            VALUE "ProductVersion",   "1.0.0.0\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

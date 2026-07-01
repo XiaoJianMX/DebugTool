@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/">
+        <file>icons/debug_tool.png</file>
+        <file>icons/pulldown_l.png</file>
+        <file>icons/pulldown_b.png</file>
+    </qresource>
+</RCC>

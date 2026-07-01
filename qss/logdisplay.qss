@@ -1,0 +1,99 @@
+/* ============================================================
+ * logdisplay.qss
+ * LogDisplay 控件（ObjectName: "logDisplay"）的样式
+ * 包含内部的 QTextEdit #logView
+ * ============================================================ */
+
+#logDisplay {
+    background: transparent;
+}
+
+/* 标题栏标签 */
+#logDisplay QLabel[role="title"] {
+    font-weight: 700;
+    color: {{TextPrimary}};
+}
+
+/* 日志区：与全局背景形成对比，区分"内容区"和"控件" */
+#logDisplay QTextEdit#logView {
+    background: {{BgSubtle}};
+    color: {{TextPrimary}};
+    border: {{BorderWidth}} solid {{BorderDefault}};
+    border-radius: {{RadiusMd}};
+    padding: 8px;
+    font-family: {{FontFamilyMono}};
+    font-size: {{FontSizeBody}};
+    selection-background-color: {{ColorPrimary}};
+    selection-color: {{TextOnPrimary}};
+}
+
+/* 标题栏右侧的"清除/保存"按钮（variant 已在 UiFactory 设置） */
+#logDisplay QPushButton {
+    min-height: {{ControlHeightSm}};
+}
+
+/* ============================================================
+ * 日志区滚动条
+ *
+ * 覆盖全局 QScrollBar 默认样式：更圆润的把手、更明显的 hover/press 反馈，
+ * 两侧留出 2px 边距以避开 #logView 的圆角。
+ *
+ * track 背景用 BgHover（比 BgSubtle 略深一档），让滚动条区域在视觉上
+ * 看起来是"凹下去的一道"而不是"白条贴在文本区旁边"，避免在浅色主题
+ * 下 #logView 的 BgSubtle 透出来显得像白色。
+ * ============================================================ */
+#logDisplay QScrollBar:vertical {
+    background: {{BgHover}};
+    width: 12px;
+    margin: 4px 2px 4px 0;
+    border: none;
+    border-radius: 6px;
+}
+#logDisplay QScrollBar::handle:vertical {
+    background: {{BorderDefault}};
+    border: none;
+    border-radius: 6px;
+    min-height: 32px;
+}
+#logDisplay QScrollBar::handle:vertical:hover {
+    background: {{ColorPrimaryHover}};
+}
+#logDisplay QScrollBar::handle:vertical:pressed {
+    background: {{ColorPrimaryPressed}};
+}
+#logDisplay QScrollBar::add-line:vertical,
+#logDisplay QScrollBar::sub-line:vertical {
+    height: 0; background: transparent; border: none;
+}
+#logDisplay QScrollBar::add-page:vertical,
+#logDisplay QScrollBar::sub-page:vertical {
+    background: transparent; border: none;
+}
+
+#logDisplay QScrollBar:horizontal {
+    background: {{BgHover}};
+    height: 12px;
+    margin: 0 4px 2px 4px;
+    border: none;
+    border-radius: 6px;
+}
+#logDisplay QScrollBar::handle:horizontal {
+    background: {{BorderDefault}};
+    border: none;
+    border-radius: 6px;
+    min-width: 32px;
+}
+#logDisplay QScrollBar::handle:horizontal:hover {
+    background: {{ColorPrimaryHover}};
+}
+#logDisplay QScrollBar::handle:horizontal:pressed {
+    background: {{ColorPrimaryPressed}};
+}
+#logDisplay QScrollBar::add-line:horizontal,
+#logDisplay QScrollBar::sub-line:horizontal {
+    width: 0; background: transparent; border: none;
+}
+#logDisplay QScrollBar::add-page:horizontal,
+#logDisplay QScrollBar::sub-page:horizontal {
+    background: transparent; border: none;
+}

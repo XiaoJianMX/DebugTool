@@ -117,15 +117,92 @@ namespace ThemeDefines
     int BorderWidth()      { return 1; }
     int FocusBorderWidth() { return 2; }
 
-    int ControlHeightSm() { return 24; }
-    int ControlHeightMd() { return 30; }
-    int ControlHeightLg() { return 36; }
+    int ControlHeightSm() { return 20; }
+    int ControlHeightMd() { return 24; }
+    int ControlHeightLg() { return 28; }
 
     int LeftPanelWidth()      { return 320; }
     int WindowDefaultWidth()  { return 1100; }
-    int WindowDefaultHeight() { return 720; }
+    int WindowDefaultHeight() { return 660; }
 
     int BreakpointMd() { return 900; }
     int BreakpointLg() { return 1280; }
     int BreakpointXl() { return 1600; }
+
+    /**
+     * @brief 导出全部 Token 为字符串映射，供 QSS 模板替换
+     */
+    QStringMap ExportTokens()
+    {
+        QStringMap m;
+        // 颜色
+        m.insert(QStringLiteral("ColorPrimary"),         ColorPrimary());
+        m.insert(QStringLiteral("ColorPrimaryHover"),    ColorPrimaryHover());
+        m.insert(QStringLiteral("ColorPrimaryPressed"),  ColorPrimaryPressed());
+        m.insert(QStringLiteral("ColorPrimaryDisabled"), ColorPrimaryDisabled());
+        m.insert(QStringLiteral("ColorAccent"),          ColorAccent());
+        m.insert(QStringLiteral("ColorSuccess"),         ColorSuccess());
+        m.insert(QStringLiteral("ColorWarning"),         ColorWarning());
+        m.insert(QStringLiteral("ColorDanger"),          ColorDanger());
+        m.insert(QStringLiteral("ColorInfo"),            ColorInfo());
+        // 文字
+        m.insert(QStringLiteral("TextPrimary"),          TextPrimary());
+        m.insert(QStringLiteral("TextSecondary"),        TextSecondary());
+        m.insert(QStringLiteral("TextTertiary"),         TextTertiary());
+        m.insert(QStringLiteral("TextPlaceholder"),      TextPlaceholder());
+        m.insert(QStringLiteral("TextOnPrimary"),        TextOnPrimary());
+        // 背景
+        m.insert(QStringLiteral("BgApp"),                BgApp());
+        m.insert(QStringLiteral("BgSurface"),            BgSurface());
+        m.insert(QStringLiteral("BgElevated"),           BgElevated());
+        m.insert(QStringLiteral("BgSubtle"),             BgSubtle());
+        m.insert(QStringLiteral("BgHover"),              BgHover());
+        // 边框/分割线
+        m.insert(QStringLiteral("BorderDefault"),        BorderDefault());
+        m.insert(QStringLiteral("BorderStrong"),         BorderStrong());
+        m.insert(QStringLiteral("Divider"),              Divider());
+        // 字体
+        m.insert(QStringLiteral("FontFamily"),           FontFamily());
+        m.insert(QStringLiteral("FontFamilyMono"),       FontFamilyMono());
+        m.insert(QStringLiteral("FontSizeBody"),         Px(FontSizeBody()));
+        m.insert(QStringLiteral("FontSizeCaption"),      Px(FontSizeCaption()));
+        m.insert(QStringLiteral("FontSizeH1"),           Px(FontSizeH1()));
+        // 间距
+        m.insert(QStringLiteral("Space1"),               Px(Space1()));
+        m.insert(QStringLiteral("Space2"),               Px(Space2()));
+        m.insert(QStringLiteral("Space3"),               Px(Space3()));
+        m.insert(QStringLiteral("Space4"),               Px(Space4()));
+        m.insert(QStringLiteral("Space5"),               Px(Space5()));
+        m.insert(QStringLiteral("Space6"),               Px(Space6()));
+        // 圆角
+        m.insert(QStringLiteral("RadiusSm"),             Px(RadiusSm()));
+        m.insert(QStringLiteral("RadiusMd"),             Px(RadiusMd()));
+        m.insert(QStringLiteral("RadiusLg"),             Px(RadiusLg()));
+        // 边框
+        m.insert(QStringLiteral("BorderWidth"),          Px(BorderWidth()));
+        m.insert(QStringLiteral("FocusBorderWidth"),     Px(FocusBorderWidth()));
+        // 控件尺寸
+        m.insert(QStringLiteral("ControlHeightSm"),      Px(ControlHeightSm()));
+        m.insert(QStringLiteral("ControlHeightMd"),      Px(ControlHeightMd()));
+        m.insert(QStringLiteral("ControlHeightLg"),      Px(ControlHeightLg()));
+        // 资源路径（按主题切换）
+        m.insert(QStringLiteral("PulldownIcon"),
+                 s_mode == Mode::Dark
+                     ? QStringLiteral(":/icons/pulldown_b.png")
+                     : QStringLiteral(":/icons/pulldown_l.png"));
+        return m;
+    }
+
+    /**
+     * @brief 把 {{KEY}} 占位符替换为对应值
+     */
+    QString ApplyTokens(const QString& qssTemplate, const QStringMap& tokens)
+    {
+        QString result = qssTemplate;
+        for (auto it = tokens.constBegin(); it != tokens.constEnd(); ++it)
+        {
+            result.replace(QStringLiteral("{{%1}}").arg(it.key()), it.value());
+        }
+        return result;
+    }
 }

@@ -86,6 +86,11 @@ private slots:
 
 private:
     /**
+     * @brief 实际关闭资源（非虚，供析构函数和 Close() 共享）
+     */
+    void CloseImpl();
+
+    /**
      * @brief 启动 / 停止自动重连定时器（内部统一调用）
      */
     void ScheduleNextReconnect();

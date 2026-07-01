@@ -1,6 +1,6 @@
 /**
  * @file formrow.cpp
- * @brief FormRow 实现
+ * @brief FormRow 实现（通过 ObjectName + 内部控件 ObjectName 走 QSS）
  */
 
 #include "formrow.h"
@@ -13,27 +13,28 @@
 FormRow::FormRow(QWidget* parent)
     : QWidget(parent)
 {
+    setObjectName(QStringLiteral("formRow"));
+
     auto* root = new QHBoxLayout(this);
     root->setContentsMargins(0, 0, 0, 0);
-    root->setSpacing(ThemeDefines::Space3());
+    root->setSpacing(ThemeDefines::Space2());
 
-    // 标签列
     m_label = new QLabel(this);
-    m_label->setMinimumWidth(72);
+    m_label->setObjectName(QStringLiteral("rowLabel"));
     m_label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     root->addWidget(m_label, 0);
 
-    // 字段列（外层 QVBoxLayout，可放 hint）
     m_fieldContainer = new QWidget(this);
-    m_fieldLayout = new QVBoxLayout(m_fieldContainer);
-    m_fieldLayout->setContentsMargins(0, 0, 0, 0);
-    m_fieldLayout->setSpacing(ThemeDefines::Space1());
+    auto* fieldLayout = new QVBoxLayout(m_fieldContainer);
+    fieldLayout->setContentsMargins(0, 0, 0, 0);
+    fieldLayout->setSpacing(ThemeDefines::Space1());
     root->addWidget(m_fieldContainer, 1);
 
     m_hint = new QLabel(m_fieldContainer);
+    m_hint->setObjectName(QStringLiteral("rowHint"));
     m_hint->setProperty("role", QStringLiteral("caption"));
     m_hint->hide();
-    m_fieldLayout->addWidget(m_hint);
+    fieldLayout->addWidget(m_hint);
 }
 
 void FormRow::SetLabel(const QString& text)
@@ -44,8 +45,11 @@ void FormRow::SetLabel(const QString& text)
 void FormRow::SetField(QWidget* field)
 {
     if (field == nullptr) return;
-    // 插入到 hint 之前
-    m_fieldLayout->insertWidget(0, field);
+    m_fieldLayout = qobject_cast<QVBoxLayout*>(m_fieldContainer->layout());
+    if (m_fieldLayout != nullptr)
+    {
+        m_fieldLayout->insertWidget(0, field);
+    }
 }
 
 void FormRow::SetHint(const QString& hint)

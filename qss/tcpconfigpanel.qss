@@ -1,0 +1,13 @@
+/* ============================================================
+ * tcpconfigpanel.qss
+ * TcpConfigPanel 配置面板（ObjectName: "tcpConfigPanel"）
+ * ============================================================ */
+
+#tcpConfigPanel {
+    background: transparent;
+}
+#tcpConfigPanel QLabel[role="sectionTitle"] {
+    font-weight: 600;
+    color: {{TextPrimary}};
+    margin-top: 4px;
+}
